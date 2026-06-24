@@ -1,0 +1,1567 @@
+<!-- Copyright (c) 2026 赵鑫 (Zhao Xin). All rights reserved. -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>AI玄学馆</title>
+<style>
+/* ========== 全局重置与基础样式 ========== */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg-deep: #1a0a0a;
+  --bg-primary: #2a1515;
+  --bg-card: #3a1f1f;
+  --bg-card-hover: #4a2a2a;
+  --gold: #d4a843;
+  --gold-light: #f0d68a;
+  --gold-dark: #8b6914;
+  --red: #8b2500;
+  --red-light: #a83232;
+  --text-primary: #f5e6c8;
+  --text-secondary: #c9a96e;
+  --text-muted: #8a7560;
+  --border-gold: rgba(212, 168, 67, 0.4);
+  --shadow-gold: rgba(212, 168, 67, 0.15);
+  --font-serif: "KaiTi", "STKaiti", "楷体", "FangSong", "仿宋", "SimSun", serif;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  /* 防止 iOS Safari 双击缩放 */
+  -webkit-text-size-adjust: 100%;
+  -moz-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  /* 防止 iOS Safari 橡皮筋回弹 */
+  overscroll-behavior-y: contain;
+  /* 防止移动端点击高亮 */
+  -webkit-tap-highlight-color: transparent;
+  font-family: var(--font-serif);
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  min-height: 100vh;
+  min-height: calc(100vh - env(safe-area-inset-bottom, 0px));
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* 水墨纹理背景 */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 20% 50%, rgba(139, 37, 0, 0.15) 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 20%, rgba(212, 168, 67, 0.08) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 80%, rgba(139, 101, 20, 0.1) 0%, transparent 55%),
+    linear-gradient(180deg, #1a0a0a 0%, #2a1515 40%, #1f0f0f 100%);
+}
+
+/* 水墨粒子效果 */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.03;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+}
+
+/* ========== 主容器 ========== */
+.app-container {
+  position: relative;
+  z-index: 1;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 20px 16px 80px;
+}
+
+/* ========== 顶部导航栏 ========== */
+.top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--border-gold);
+}
+
+.logo {
+  font-size: 1.8rem;
+  font-weight: bold;
+  color: var(--gold);
+  text-shadow: 0 0 20px var(--shadow-gold), 0 2px 4px rgba(0,0,0,0.5);
+  letter-spacing: 4px;
+}
+
+.logo-sub {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  letter-spacing: 2px;
+  margin-top: 2px;
+}
+
+.settings-btn {
+  background: none;
+  border: 1px solid var(--border-gold);
+  color: var(--gold);
+  font-size: 1.4rem;
+  cursor: pointer;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s;
+}
+.settings-btn:hover {
+  background: var(--gold);
+  color: var(--bg-deep);
+  box-shadow: 0 0 15px var(--shadow-gold);
+}
+
+/* ========== Tab 导航 ========== */
+.tab-nav {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding: 4px 0;
+  margin-bottom: 24px;
+  border-bottom: 2px solid var(--border-gold);
+}
+.tab-nav::-webkit-scrollbar { display: none; }
+
+.tab-btn {
+  flex-shrink: 0;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  padding: 10px 18px;
+  cursor: pointer;
+  transition: all 0.3s;
+  position: relative;
+  white-space: nowrap;
+}
+.tab-btn::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 50%;
+  width: 0;
+  height: 2px;
+  background: var(--gold);
+  transition: all 0.3s;
+  transform: translateX(-50%);
+}
+.tab-btn:hover { color: var(--gold-light); }
+.tab-btn.active {
+  color: var(--gold);
+  font-weight: bold;
+}
+.tab-btn.active::after {
+  width: 80%;
+}
+
+/* ========== 内容面板 ========== */
+.tab-panel { display: none; animation: fadeIn 0.4s ease; }
+.tab-panel.active { display: block; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ========== 通用卡片 ========== */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-gold);
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  transition: all 0.3s;
+}
+.card:hover {
+  border-color: var(--gold);
+  box-shadow: 0 4px 25px var(--shadow-gold);
+}
+.card-title {
+  color: var(--gold);
+  font-size: 1.2rem;
+  margin-bottom: 16px;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed var(--border-gold);
+}
+
+/* ========== 表单元素 ========== */
+.form-group { margin-bottom: 16px; }
+.form-label {
+  display: block;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+  font-size: 0.95rem;
+}
+.form-input, .form-textarea, .form-select {
+  width: 100%;
+  padding: 10px 14px;
+  background: rgba(0,0,0,0.3);
+  border: 1px solid var(--border-gold);
+  border-radius: 8px;
+  color: var(--text-primary);
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  transition: border-color 0.3s;
+}
+.form-input:focus, .form-textarea:focus, .form-select:focus {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 8px var(--shadow-gold);
+}
+.form-textarea { resize: vertical; min-height: 80px; }
+.form-select option { background: var(--bg-card); color: var(--text-primary); }
+
+/* ========== 按钮 ========== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 24px;
+  border: 1px solid var(--gold);
+  border-radius: 8px;
+  background: linear-gradient(135deg, var(--red) 0%, #5a1a1a 100%);
+  color: var(--gold-light);
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+.btn:hover {
+  background: linear-gradient(135deg, var(--red-light) 0%, var(--red) 100%);
+  box-shadow: 0 0 15px var(--shadow-gold);
+  transform: translateY(-1px);
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+.btn-gold {
+  background: linear-gradient(135deg, var(--gold-dark) 0%, #5a4510 100%);
+  color: var(--bg-deep);
+  font-weight: bold;
+}
+.btn-gold:hover {
+  background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dark) 100%);
+}
+.btn-sm { padding: 6px 14px; font-size: 0.9rem; }
+
+.btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+
+/* ========== 加载动画 ========== */
+.loading-overlay {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  gap: 16px;
+}
+.loading-overlay.show { display: flex; }
+
+.spinner {
+  width: 48px;
+  height: 48px;
+  border: 3px solid var(--border-gold);
+  border-top-color: var(--gold);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.loading-text {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
+
+/* ========== 结果区域 ========== */
+.result-area {
+  display: none;
+  margin-top: 20px;
+}
+.result-area.show { display: block; }
+
+.result-image {
+  width: 100%;
+  max-width: 512px;
+  margin: 0 auto 20px;
+  display: block;
+  border-radius: 12px;
+  border: 1px solid var(--border-gold);
+  box-shadow: 0 0 20px var(--shadow-gold);
+}
+
+.result-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.result-item {
+  background: rgba(0,0,0,0.2);
+  border: 1px solid rgba(212, 168, 67, 0.2);
+  border-radius: 8px;
+  padding: 14px;
+}
+.result-item-label {
+  color: var(--gold);
+  font-size: 0.85rem;
+  margin-bottom: 6px;
+}
+.result-item-value {
+  color: var(--text-primary);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+/* ========== 铜钱摇卦动画 ========== */
+.coin-container {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  padding: 30px 0;
+}
+.coin {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #f0d68a, #d4a843 40%, #8b6914 80%, #5a4510);
+  border: 3px solid #d4a843;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  color: #5a4510;
+  font-weight: bold;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.4), inset 0 1px 3px rgba(255,255,255,0.3);
+  position: relative;
+}
+.coin::before {
+  content: '';
+  width: 24px;
+  height: 24px;
+  border: 2px solid #5a4510;
+  background: var(--bg-card);
+  position: absolute;
+}
+.coin.shaking {
+  animation: coinShake 0.3s ease-in-out infinite;
+}
+.coin:nth-child(2).shaking { animation-delay: 0.1s; }
+.coin:nth-child(3).shaking { animation-delay: 0.2s; }
+
+@keyframes coinShake {
+  0%, 100% { transform: rotateY(0deg) translateY(0); }
+  25% { transform: rotateY(90deg) translateY(-15px); }
+  50% { transform: rotateY(180deg) translateY(0); }
+  75% { transform: rotateY(270deg) translateY(-10px); }
+}
+
+/* ========== 星座网格 ========== */
+.zodiac-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.zodiac-item {
+  background: rgba(0,0,0,0.2);
+  border: 1px solid var(--border-gold);
+  border-radius: 10px;
+  padding: 14px 8px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+.zodiac-item:hover {
+  border-color: var(--gold);
+  background: rgba(212, 168, 67, 0.1);
+  box-shadow: 0 0 12px var(--shadow-gold);
+}
+.zodiac-item.selected {
+  border-color: var(--gold);
+  background: rgba(212, 168, 67, 0.2);
+  box-shadow: 0 0 15px var(--shadow-gold);
+}
+.zodiac-icon { font-size: 1.8rem; margin-bottom: 4px; }
+.zodiac-name { font-size: 0.85rem; color: var(--text-secondary); }
+.zodiac-date { font-size: 0.7rem; color: var(--text-muted); }
+
+/* ========== 设置弹窗 ========== */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  z-index: 1000;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+.modal-overlay.show { display: flex; }
+
+.modal {
+  background: var(--bg-card);
+  border: 1px solid var(--border-gold);
+  border-radius: 16px;
+  padding: 28px;
+  width: 100%;
+  max-width: 440px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+  animation: modalIn 0.3s ease;
+}
+@keyframes modalIn {
+  from { opacity: 0; transform: scale(0.95) translateY(20px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+.modal-title {
+  color: var(--gold);
+  font-size: 1.2rem;
+  margin-bottom: 20px;
+  text-align: center;
+}
+.modal-close {
+  float: right;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 1.5rem;
+  cursor: pointer;
+  line-height: 1;
+}
+.modal-close:hover { color: var(--gold); }
+
+/* ========== Toast 提示 ========== */
+.toast-container {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.toast {
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-family: var(--font-serif);
+  font-size: 0.9rem;
+  animation: toastIn 0.3s ease, toastOut 0.3s ease 2.7s forwards;
+  max-width: 320px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+}
+.toast-error {
+  background: #5a1a1a;
+  border: 1px solid #a83232;
+  color: #f5c6c6;
+}
+.toast-success {
+  background: #1a3a1a;
+  border: 1px solid #2a6a2a;
+  color: #c6f5c6;
+}
+.toast-info {
+  background: #1a2a3a;
+  border: 1px solid #2a4a6a;
+  color: #c6dcf5;
+}
+@keyframes toastIn { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes toastOut { from { opacity: 1; } to { opacity: 0; transform: translateX(40px); } }
+
+/* ========== 底部版权 ========== */
+.footer {
+  text-align: center;
+  padding: 30px 0 10px;
+  padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  border-top: 1px solid rgba(212, 168, 67, 0.15);
+  margin-top: 40px;
+}
+
+/* ========== 响应式 ========== */
+@media (max-width: 768px) {
+  .app-container { padding: 10px 10px 60px; }
+  .logo { font-size: 1.2rem; letter-spacing: 2px; }
+  .logo-sub { font-size: 0.65rem; }
+  .settings-btn { width: 38px; height: 38px; font-size: 1.2rem; }
+  .top-bar { padding: 8px 0; margin-bottom: 12px; }
+  .card { padding: 14px; margin-bottom: 14px; }
+  .card-title { font-size: 1.05rem; margin-bottom: 12px; }
+  .result-grid { grid-template-columns: 1fr; }
+  .zodiac-grid { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .zodiac-item { padding: 10px 4px; }
+  .zodiac-icon { font-size: 1.5rem; }
+  .zodiac-name { font-size: 0.78rem; }
+  .zodiac-date { font-size: 0.62rem; }
+  .tab-btn { padding: 8px 10px; font-size: 0.85rem; }
+  .btn { padding: 8px 14px; font-size: 0.88rem; }
+  .btn-gold { font-size: 0.88rem; }
+  .coin { width: 50px; height: 50px; }
+  .coin::before { width: 16px; height: 16px; }
+  .coin { font-size: 1.2rem; }
+  .coin-container { gap: 16px; padding: 20px 0; }
+  .form-input, .form-textarea, .form-select { padding: 8px 10px; font-size: 0.92rem; }
+  .form-label { font-size: 0.88rem; }
+  .loading-overlay { padding: 24px; }
+  .spinner { width: 36px; height: 36px; }
+  .name-main { font-size: 1rem; }
+  .name-detail { font-size: 0.8rem; }
+  .score-bar-label { font-size: 0.82rem; }
+  .result-item { padding: 10px; }
+  .result-item-label { font-size: 0.78rem; }
+  .result-item-value { font-size: 0.88rem; }
+  .footer { font-size: 0.72rem; padding: 20px 0 8px; }
+  .modal { padding: 20px; margin: 10px; }
+  .modal-title { font-size: 1.05rem; }
+  .result-image { max-width: 100%; }
+}
+@media (max-width: 480px) {
+  .app-container { padding: 8px 8px 50px; }
+  .logo { font-size: 1.1rem; }
+  .logo-sub { font-size: 0.6rem; }
+  .top-bar { padding: 6px 0; margin-bottom: 10px; }
+  .settings-btn { width: 34px; height: 34px; font-size: 1.1rem; }
+  .tab-nav { margin-bottom: 14px; }
+  .tab-btn { padding: 7px 8px; font-size: 0.8rem; }
+  .card { padding: 12px; margin-bottom: 12px; }
+  .card-title { font-size: 0.98rem; }
+  .zodiac-grid { grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .zodiac-item { padding: 8px 3px; }
+  .zodiac-icon { font-size: 1.3rem; }
+  .zodiac-name { font-size: 0.72rem; }
+  .zodiac-date { font-size: 0.58rem; }
+  .btn { padding: 7px 12px; font-size: 0.82rem; }
+  .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
+  .coin { width: 44px; height: 44px; font-size: 1.1rem; }
+  .coin::before { width: 14px; height: 14px; }
+  .coin-container { gap: 12px; padding: 16px 0; }
+  .form-input, .form-textarea, .form-select { padding: 7px 9px; font-size: 0.88rem; }
+  .form-label { font-size: 0.82rem; }
+  .loading-overlay { padding: 20px; }
+  .spinner { width: 32px; height: 32px; }
+  .loading-text { font-size: 0.85rem; }
+  .name-main { font-size: 0.95rem; }
+  .name-detail { font-size: 0.75rem; }
+  .score-bar-label { font-size: 0.78rem; }
+  .result-item { padding: 8px; }
+  .result-item-label { font-size: 0.72rem; }
+  .result-item-value { font-size: 0.84rem; }
+  .footer { font-size: 0.68rem; padding: 16px 0 6px; }
+  .modal { padding: 16px; margin: 8px; }
+  .modal-title { font-size: 0.98rem; }
+  .result-image { max-width: 100%; }
+  .toast-container { top: 10px; right: 10px; }
+  .toast { padding: 8px 14px; font-size: 0.82rem; max-width: 260px; }
+}
+
+/* ========== 滚动条美化 ========== */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-deep); }
+::-webkit-scrollbar-thumb { background: var(--gold-dark); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--gold); }
+
+/* ========== 名字列表 ========== */
+.name-list { list-style: none; }
+.name-list li {
+  padding: 12px;
+  margin-bottom: 8px;
+  background: rgba(0,0,0,0.15);
+  border-left: 3px solid var(--gold);
+  border-radius: 0 8px 8px 0;
+}
+.name-main { color: var(--gold-light); font-size: 1.1rem; }
+.name-detail { color: var(--text-secondary); font-size: 0.85rem; margin-top: 4px; }
+
+/* ========== 运势进度条 ========== */
+.score-bar-wrap { margin-bottom: 10px; }
+.score-bar-label { display: flex; justify-content: space-between; margin-bottom: 4px; }
+.score-bar { height: 8px; background: rgba(0,0,0,0.3); border-radius: 4px; overflow: hidden; }
+.score-bar-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--gold-dark), var(--gold)); transition: width 0.8s ease; }
+
+/* ========== 分享模态框 ========== */
+.share-preview {
+  text-align: center;
+  margin: 16px 0;
+}
+.share-preview canvas {
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--border-gold);
+  border-radius: 8px;
+}
+</style>
+</head>
+<body>
+
+<!-- Toast 容器 -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- 设置弹窗 -->
+<div class="modal-overlay" id="settingsModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeSettings()">&times;</button>
+    <div class="modal-title">&#9881; 接口设置</div>
+    <p style="color:var(--text-muted);font-size:0.85rem;text-align:center;margin-bottom:16px;">内置接口已配置，如需替换请在此修改</p>
+    <div class="form-group">
+      <label class="form-label">API Base URL</label>
+      <input class="form-input" id="apiBaseUrl" type="hidden" value="">
+    </div>
+    <div class="form-group">
+      <label class="form-label">API Key</label>
+      <input class="form-input" id="apiKey" type="hidden" value="">
+    </div>
+    <div class="btn-row" style="justify-content:center;">
+      <button class="btn btn-gold" onclick="saveSettings()">覆盖设置</button>
+    </div>
+  </div>
+</div>
+
+<!-- 分享卡片弹窗 -->
+<div class="modal-overlay" id="shareModal">
+  <div class="modal" style="max-width:520px;">
+    <button class="modal-close" onclick="closeShareModal()">&times;</button>
+    <div class="modal-title">&#128228; 分享卡片预览</div>
+    <div class="share-preview">
+      <canvas id="shareCanvas" width="800" height="800"></canvas>
+    </div>
+    <div class="btn-row" style="justify-content:center;">
+      <button class="btn btn-gold" onclick="downloadShareCard()">&#11015; 下载 PNG</button>
+    </div>
+  </div>
+</div>
+
+  <div class="app-container" style="padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));">
+  <!-- 顶部 Logo 栏 -->
+  <div class="top-bar">
+    <div>
+      <div class="logo">&#128240; AI玄学馆</div>
+      <div class="logo-sub">传承千年智慧 &middot; AI赋能未来</div>
+    </div>
+    <button class="settings-btn" onclick="openSettings()" title="接口设置">&#9881;</button>
+  </div>
+
+  <!-- Tab 导航 -->
+  <nav class="tab-nav" id="tabNav">
+    <button class="tab-btn active" data-tab="dream">&#128240; 解梦</button>
+    <button class="tab-btn" data-tab="divination">&#128036; 算卦</button>
+    <button class="tab-btn" data-tab="naming">&#128188; 起名</button>
+    <button class="tab-btn" data-tab="zodiac">&#127775; 星座</button>
+    <button class="tab-btn" data-tab="pastlife">&#127917; 前世</button>
+  </nav>
+
+  <!-- ==================== 解梦 ==================== -->
+  <div class="tab-panel active" id="panel-dream">
+    <div class="card">
+      <div class="card-title">&#128240; 梦境解析</div>
+      <div class="form-group">
+        <label class="form-label">描述你的梦境</label>
+        <textarea class="form-textarea" id="dreamInput" placeholder="例如：梦见自己掉牙了，心里很害怕..."></textarea>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-gold" id="dreamBtn" onclick="handleDream()">&#128240; 解梦</button>
+      </div>
+    </div>
+
+    <div class="loading-overlay" id="dreamLoading">
+      <div class="spinner"></div>
+      <div class="loading-text">正在推演梦境玄机...</div>
+    </div>
+
+    <div class="result-area" id="dreamResult">
+      <img class="result-image" id="dreamImage" alt="梦境意境图">
+      <div class="result-grid" id="dreamGrid"></div>
+      <div class="btn-row">
+        <button class="btn btn-sm" onclick="generateShareCard('dream')">&#128228; 生成分享卡片</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 算卦 ==================== -->
+  <div class="tab-panel" id="panel-divination">
+    <div class="card">
+      <div class="card-title">&#128036; 易经占卜</div>
+      <p style="color:var(--text-secondary);margin-bottom:16px;font-size:0.9rem;">静心凝神，默念心中所问之事，然后点击摇卦。</p>
+      <div class="coin-container" id="coinContainer">
+        <div class="coin" id="coin1">&#20013;</div>
+        <div class="coin" id="coin2">&#20013;</div>
+        <div class="coin" id="coin3">&#20013;</div>
+      </div>
+      <div style="text-align:center;">
+        <button class="btn btn-gold" id="divineBtn" onclick="handleDivination()">&#128215; 摇卦</button>
+      </div>
+    </div>
+
+    <div class="loading-overlay" id="divineLoading">
+      <div class="spinner"></div>
+      <div class="loading-text">铜钱翻飞，卦象生成中...</div>
+    </div>
+
+    <div class="result-area" id="divineResult">
+      <img class="result-image" id="divineImage" alt="卦象意境图">
+      <div class="result-grid" id="divineGrid"></div>
+      <div class="btn-row">
+        <button class="btn btn-sm" onclick="generateShareCard('divination')">&#128228; 生成分享卡片</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 起名 ==================== -->
+  <div class="tab-panel" id="panel-naming">
+    <div class="card">
+      <div class="card-title">&#128188; 姓名策划</div>
+      <p style="color:var(--text-secondary);margin-bottom:16px;font-size:0.9rem;">结合生辰八字、五行数理，从四书五经、诗经楚辞中甄选佳名。</p>
+      <div class="form-group">
+        <label class="form-label">姓氏</label>
+        <input class="form-input" id="surnameInput" placeholder="例如：李">
+      </div>
+      <div class="form-group">
+        <label class="form-label">性别</label>
+        <select class="form-select" id="genderInput">
+          <option value="男">男</option>
+          <option value="女">女</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">出生日期（公历）</label>
+        <input class="form-input" id="birthDateInput" type="date">
+      </div>
+      <div class="form-group">
+        <label class="form-label">出生时辰（可选）</label>
+        <select class="form-select" id="birthTimeInput">
+          <option value="">不指定</option>
+          <option value="子时 (23:00-01:00)">子时 23:00-01:00</option>
+          <option value="丑时 (01:00-03:00)">丑时 01:00-03:00</option>
+          <option value="寅时 (03:00-05:00)">寅时 03:00-05:00</option>
+          <option value="卯时 (05:00-07:00)">卯时 05:00-07:00</option>
+          <option value="辰时 (07:00-09:00)">辰时 07:00-09:00</option>
+          <option value="巳时 (09:00-11:00)">巳时 09:00-11:00</option>
+          <option value="午时 (11:00-13:00)">午时 11:00-13:00</option>
+          <option value="未时 (13:00-15:00)">未时 13:00-15:00</option>
+          <option value="申时 (15:00-17:00)">申时 15:00-17:00</option>
+          <option value="酉时 (17:00-19:00)">酉时 17:00-19:00</option>
+          <option value="戌时 (19:00-21:00)">戌时 19:00-21:00</option>
+          <option value="亥时 (21:00-23:00)">亥时 21:00-23:00</option>
+        </select>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-gold" id="namingBtn" onclick="handleNaming()">&#128188; 智能起名</button>
+      </div>
+    </div>
+
+    <div class="loading-overlay" id="namingLoading">
+      <div class="spinner"></div>
+      <div class="loading-text">排八字、推五行、翻典籍，甄选佳名...</div>
+    </div>
+
+    <div class="result-area" id="namingResult">
+      <ul class="name-list" id="namingList"></ul>
+      <div class="btn-row">
+        <button class="btn btn-sm" onclick="generateShareCard('naming')">&#128228; 生成分享卡片</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 星座 ==================== -->
+  <div class="tab-panel" id="panel-zodiac">
+    <div class="card">
+      <div class="card-title">&#127775; 今日星座运势</div>
+      <div class="zodiac-grid" id="zodiacGrid"></div>
+      <div style="text-align:center;">
+        <button class="btn btn-gold" id="zodiacBtn" onclick="handleZodiac()" disabled>&#127775; 查看今日运势</button>
+      </div>
+    </div>
+
+    <div class="loading-overlay" id="zodiacLoading">
+      <div class="spinner"></div>
+      <div class="loading-text">星辰运转，解读天机...</div>
+    </div>
+
+    <div class="result-area" id="zodiacResult">
+      <img class="result-image" id="zodiacImage" alt="星座意境图">
+      <div id="zodiacScoreArea"></div>
+      <div class="card" style="margin-top:16px;">
+        <div class="result-item" style="border:none;background:none;padding:0;">
+          <div class="result-item-label">&#128220; 运势简述</div>
+          <div class="result-item-value" id="zodiacDesc" style="line-height:1.8;"></div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-sm" onclick="generateShareCard('zodiac')">&#128228; 生成分享卡片</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 前世 ==================== -->
+  <div class="tab-panel" id="panel-pastlife">
+    <div class="card">
+      <div class="card-title">&#127917; 前世揭秘</div>
+      <div class="form-group">
+        <label class="form-label">描述你的性格特点（用几个关键词）</label>
+        <textarea class="form-textarea" id="pastlifeInput" placeholder="例如：勇敢、爱自由、喜欢大海、做事果断..."></textarea>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-gold" id="pastlifeBtn" onclick="handlePastlife()">&#127917; 探寻前世</button>
+      </div>
+    </div>
+
+    <div class="loading-overlay" id="pastlifeLoading">
+      <div class="spinner"></div>
+      <div class="loading-text">穿越时空迷雾，寻找前世记忆...</div>
+    </div>
+
+    <div class="result-area" id="pastlifeResult">
+      <img class="result-image" id="pastlifeImage" alt="前世画像">
+      <div class="result-grid" id="pastlifeGrid"></div>
+      <div class="btn-row">
+        <button class="btn btn-sm" onclick="generateShareCard('pastlife')">&#128228; 生成分享卡片</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部版权 -->
+  <div class="footer">
+    由 AI 玄学馆生成 &middot; &copy; 2026 赵鑫 (Zhao Xin). All rights reserved.
+  </div>
+</div>
+
+<script>
+// ============================================================
+// Copyright (c) 2026 赵鑫 (Zhao Xin). All rights reserved.
+// AI玄学馆 - 主逻辑
+// ============================================================
+
+// ========== 全局配置 ==========
+const CONFIG_KEY = 'aixuance_config';
+const DEFAULT_BASE_URL = 'https://apihub.agnes-ai.com/v1';
+const DEFAULT_API_KEY = 'sk-kGR2Ttxbrj7uFvxNtvNHkb2ctaaPwkmVefwSIFI54hiRDT7v';
+const CHAT_MODEL = 'agnes-2.0-flash';
+const IMAGE_MODEL = 'agnes-image-2.1-flash';
+
+// 当前模块状态（用于分享卡片）
+let currentShareData = {
+  module: '',
+  title: '',
+  icon: '',
+  content: '',
+  imageUrl: ''
+};
+
+// ========== 初始化 ==========
+document.addEventListener('DOMContentLoaded', () => {
+  loadSettings();
+  initTabs();
+  initZodiacGrid();
+});
+
+// ========== 设置管理 ==========
+function loadSettings() {
+  try {
+    const saved = localStorage.getItem(CONFIG_KEY);
+    if (saved) {
+      const cfg = JSON.parse(saved);
+      document.getElementById('apiBaseUrl').value = cfg.baseUrl || DEFAULT_BASE_URL;
+      document.getElementById('apiKey').value = cfg.apiKey || DEFAULT_API_KEY;
+    } else {
+      document.getElementById('apiBaseUrl').value = DEFAULT_BASE_URL;
+      document.getElementById('apiKey').value = DEFAULT_API_KEY;
+    }
+  } catch (e) {
+    document.getElementById('apiBaseUrl').value = DEFAULT_BASE_URL;
+    document.getElementById('apiKey').value = DEFAULT_API_KEY;
+  }
+}
+
+function getSettings() {
+  const baseUrl = document.getElementById('apiBaseUrl').value.trim() || DEFAULT_BASE_URL;
+  const apiKey = document.getElementById('apiKey').value.trim() || DEFAULT_API_KEY;
+  return { baseUrl, apiKey };
+}
+
+function saveSettings() {
+  const cfg = getSettings();
+  if (!cfg.apiKey) {
+    showToast('API Key 不能为空', 'error');
+    return;
+  }
+  localStorage.setItem(CONFIG_KEY, JSON.stringify(cfg));
+  closeSettings();
+  showToast('设置已覆盖保存', 'success');
+}
+
+function openSettings() {
+  document.getElementById('settingsModal').classList.add('show');
+}
+function closeSettings() {
+  document.getElementById('settingsModal').classList.remove('show');
+}
+
+// ========== Tab 切换 ==========
+function initTabs() {
+  const btns = document.querySelectorAll('.tab-btn');
+  btns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      btns.forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+    });
+  });
+}
+
+// ========== Toast 提示 ==========
+function showToast(msg, type = 'info') {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = 'toast toast-' + type;
+  toast.textContent = msg;
+  container.appendChild(toast);
+  setTimeout(() => toast.remove(), 3000);
+}
+
+// ========== API 调用 ==========
+async function callChat(messages, systemPrompt) {
+  const { baseUrl, apiKey } = getSettings();
+  const url = baseUrl.replace(/\/+$/, '') + '/chat/completions';
+
+  const body = {
+    model: CHAT_MODEL,
+    messages: [],
+  };
+  if (systemPrompt) body.messages.push({ role: 'system', content: systemPrompt });
+  body.messages.push(...messages);
+
+  const resp = await fetch(url, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer ' + apiKey
+    },
+    body: JSON.stringify(body)
+  });
+
+  if (!resp.ok) {
+    const errText = await resp.text().catch(() => '');
+    throw new Error('API 请求失败 (' + resp.status + ')：' + (errText.slice(0, 200) || '未知错误'));
+  }
+
+  const data = await resp.json();
+  if (data.choices && data.choices[0] && data.choices[0].message) {
+    return data.choices[0].message.content;
+  }
+  throw new Error('API 返回格式异常');
+}
+
+async function callImageGen(prompt) {
+  const { baseUrl, apiKey } = getSettings();
+  const url = baseUrl.replace(/\/+$/, '') + '/images/generations';
+
+  const resp = await fetch(url, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer ' + apiKey
+    },
+    body: JSON.stringify({
+      model: IMAGE_MODEL,
+      prompt: prompt,
+      n: 1,
+      size: '1024x1024'
+    })
+  });
+
+  if (!resp.ok) {
+    const errText = await resp.text().catch(() => '');
+    throw new Error('图片生成失败 (' + resp.status + ')：' + (errText.slice(0, 200) || ''));
+  }
+
+  const data = await resp.json();
+  // 兼容 data.data[].url 或 data.data[].b64_json
+  if (data.data && data.data[0]) {
+    if (data.data[0].url) return data.data[0].url;
+    if (data.data[0].b64_json) return 'data:image/png;base64,' + data.data[0].b64_json;
+  }
+  throw new Error('图片 API 返回格式异常');
+}
+
+// ========== 1. 解梦 ==========
+async function handleDream() {
+  const input = document.getElementById('dreamInput').value.trim();
+  if (!input) { showToast('请先描述你的梦境', 'error'); return; }
+
+  const btn = document.getElementById('dreamBtn');
+  btn.disabled = true;
+  document.getElementById('dreamLoading').classList.add('show');
+  document.getElementById('dreamResult').classList.remove('show');
+
+  try {
+    // 并行调用聊天和图片
+    const chatPromise = callChat(
+      [{ role: 'user', content: '请根据以下梦境进行玄学解析，严格返回 JSON 格式，不要其他内容：' + input }],
+      '你是一位精通周公解梦和心理学的大师。请严格按照以下 JSON 格式返回结果，不要添加任何其他文字：{"dream":"梦境简述","symbolism":"象征意义","psychology":"心理分析","advice":"生活建议"}。字段值应为简洁的中文短句。'
+    );
+    const imagePromise = callImageGen(input + '，水墨画风格，暗色背景，意境深远，中国古风');
+
+    const [chatText, imageUrl] = await Promise.all([chatPromise, imagePromise]);
+
+    // 解析 JSON
+    let parsed;
+    try {
+      const jsonStr = chatText.match(/\{[\s\S]*\}/)?.[0] || chatText;
+      parsed = JSON.parse(jsonStr);
+    } catch (e) {
+      parsed = { dream: input.slice(0, 20), symbolism: chatText.slice(0, 100), psychology: '暂无详细分析', advice: '保持良好心态' };
+    }
+
+    // 显示图片
+    const imgEl = document.getElementById('dreamImage');
+    imgEl.src = imageUrl;
+    imgEl.alt = '梦境意境图';
+
+    // 显示解析
+    const grid = document.getElementById('dreamGrid');
+    const fields = [
+      { label: '梦境简述', key: 'dream' },
+      { label: '象征意义', key: 'symbolism' },
+      { label: '心理分析', key: 'psychology' },
+      { label: '生活建议', key: 'advice' }
+    ];
+    grid.innerHTML = fields.map(f =>
+      '<div class="result-item"><div class="result-item-label">' + f.label + '</div><div class="result-item-value">' + (parsed[f.key] || '暂无') + '</div></div>'
+    ).join('');
+
+    // 保存分享数据
+    currentShareData = {
+      module: 'dream',
+      title: 'AI 解梦',
+      icon: '🔮',
+      content: '梦境：' + (parsed.dream || input) + '\n象征：' + (parsed.symbolism || '') + '\n心理：' + (parsed.psychology || '') + '\n建议：' + (parsed.advice || ''),
+      imageUrl: imageUrl
+    };
+
+    document.getElementById('dreamResult').classList.add('show');
+    showToast('解梦完成', 'success');
+  } catch (err) {
+    showToast(err.message || '解梦失败，请检查网络连接', 'error');
+    console.error(err);
+  } finally {
+    btn.disabled = false;
+    document.getElementById('dreamLoading').classList.remove('show');
+  }
+}
+
+// ========== 2. 算卦 ==========
+async function handleDivination() {
+  const btn = document.getElementById('divineBtn');
+  btn.disabled = true;
+
+  // 铜钱动画
+  const coins = [document.getElementById('coin1'), document.getElementById('coin2'), document.getElementById('coin3')];
+  coins.forEach(c => c.classList.add('shaking'));
+  document.getElementById('divineLoading').classList.add('show');
+
+  // 随机生成卦象
+  const guaNames = [
+    '乾为天', '坤为地', '水雷屯', '山水蒙', '水天需', '天水讼',
+    '地水师', '水地比', '风天小畜', '天泽履', '地天泰', '天地否',
+    '天火同人', '火天大有', '地山谦', '雷地豫', '泽雷随', '山风蛊',
+    '地泽临', '风地观', '火雷噬嗑', '山火贲', '山地剥', '地雷复',
+    '天雷无妄', '山天大畜', '山雷颐', '泽风大过', '坎为水', '离为火',
+    '泽山咸', '雷风恒', '天山遁', '雷天大壮', '火地晋', '地火明夷',
+    '风火家人', '火泽睽', '水山蹇', '雷水解', '山泽损', '风雷益',
+    '泽天夬', '天风姤', '泽地萃', '地风升', '泽水困', '水风井',
+    '泽火革', '火风鼎', '火山旅', '风山渐', '雷泽归妹', '雷火丰',
+    '火山旅', '风雷益', '泽天夬', '天泽履'
+  ];
+  const guaName = guaNames[Math.floor(Math.random() * guaNames.length)];
+
+  // 等待动画
+  await new Promise(r => setTimeout(r, 3000));
+  coins.forEach(c => c.classList.remove('shaking'));
+
+  try {
+    const chatPromise = callChat(
+      [{ role: 'user', content: '我得到的卦象是【' + guaName + '】，请针对我心中所问之事进行解读。请严格返回 JSON 格式：{"gua_name":"卦名","gua_ci":"卦辞","interpretation":"针对用户心中所想的解读","advice":"行动建议"}' }],
+      '你是一位精通《易经》的占卜大师。请用专业的语言解读卦象。请严格按照 JSON 格式返回结果，不要添加任何其他文字。'
+    );
+    const imagePromise = callImageGen('易经卦象 ' + guaName + '，水墨画风格，金色光效，神秘庄严，中国古风');
+
+    const [chatText, imageUrl] = await Promise.all([chatPromise, imagePromise]);
+
+    let parsed;
+    try {
+      const jsonStr = chatText.match(/\{[\s\S]*\}/)?.[0] || chatText;
+      parsed = JSON.parse(jsonStr);
+    } catch (e) {
+      parsed = { gua_name: guaName, gua_ci: '吉', interpretation: chatText.slice(0, 150), advice: '顺其自然' };
+    }
+
+    document.getElementById('divineImage').src = imageUrl;
+    document.getElementById('divineImage').alt = '卦象意境图';
+
+    const grid = document.getElementById('divineGrid');
+    const fields = [
+      { label: '卦名', key: 'gua_name' },
+      { label: '卦辞', key: 'gua_ci' },
+      { label: '解读', key: 'interpretation' },
+      { label: '建议', key: 'advice' }
+    ];
+    grid.innerHTML = fields.map(f =>
+      '<div class="result-item"><div class="result-item-label">' + f.label + '</div><div class="result-item-value">' + (parsed[f.key] || '-') + '</div></div>'
+    ).join('');
+
+    currentShareData = {
+      module: 'divination',
+      title: '易经占卜',
+      icon: '🏊',
+      content: '卦象：' + (parsed.gua_name || guaName) + '\n卦辞：' + (parsed.gua_ci || '') + '\n解读：' + (parsed.interpretation || '') + '\n建议：' + (parsed.advice || ''),
+      imageUrl: imageUrl
+    };
+
+    document.getElementById('divineResult').classList.add('show');
+    showToast('卦象已成', 'success');
+  } catch (err) {
+    showToast(err.message || '算卦失败', 'error');
+  } finally {
+    btn.disabled = false;
+    document.getElementById('divineLoading').classList.remove('show');
+  }
+}
+
+// ========== 3. 起名（结合生辰八字、五行、古籍典故） ==========
+async function handleNaming() {
+  const surname = document.getElementById('surnameInput').value.trim();
+  const gender = document.getElementById('genderInput').value;
+  const birthDate = document.getElementById('birthDateInput').value;
+  const birthTime = document.getElementById('birthTimeInput').value;
+
+  if (!surname) { showToast('请输入姓氏', 'error'); return; }
+
+  const btn = document.getElementById('namingBtn');
+  btn.disabled = true;
+  document.getElementById('namingLoading').classList.add('show');
+  document.getElementById('namingResult').classList.remove('show');
+
+  try {
+    // 构建详细的起名提示词
+    let info = '姓氏：' + surname + '，性别：' + gender;
+    if (birthDate) info += '，出生日期：' + birthDate;
+    if (birthTime) info += '，出生时辰：' + birthTime;
+
+    const prompt = info + '。\n\n请根据以上信息，结合生辰八字与五行喜用神，从四书五经、诗经、楚辞、唐诗宋词等经典名著中甄选典故，为宝宝起10个好听且有内涵的名字。\n\n请严格返回 JSON 数组格式，每个元素包含：\n- name: 名字（不含姓，1-2个字）\n- source: 出处典故（如《诗经·小雅·鹿鸣》"呦呦鹿鸣"）\n- meaning: 寓意解析（结合五行与典故含义）\n- wuxing: 五行分析（名字各字的五行属性及与八字的配合）\n- pinyin: 拼音\n\n示例：[{"name":"子衿","source":"《诗经·郑风》"青青子衿，悠悠我心"","meaning":"子为水，衿为土，水生木，寓意学识渊博、品德高尚","wuxing":"水+土，喜用神得补","pinyin":"zǐ jīn"}]\n\n只返回 JSON 数组，不要其他文字。';
+
+    const chatText = await callChat([{ role: 'user', content: prompt }]);
+
+    let names;
+    try {
+      const jsonStr = chatText.match(/\[[\s\S]*\]/)?.[0] || chatText;
+      names = JSON.parse(jsonStr);
+    } catch (e) {
+      showToast('解析名字失败，请重试', 'error');
+      throw e;
+    }
+
+    // 渲染名字列表
+    const list = document.getElementById('namingList');
+    list.innerHTML = names.map((n, i) =>
+      '<li>' +
+        '<div class="name-main">' + (i + 1) + '. ' + surname + n.name +
+        ' <span style="color:var(--text-muted);font-size:0.8rem;">(' + (n.pinyin || '') + ')</span></div>' +
+        '<div class="name-detail">📖 出处：' + (n.source || '暂无') + '</div>' +
+        '<div class="name-detail">💡 寓意：' + (n.meaning || '暂无') + '</div>' +
+        '<div class="name-detail">🔥 五行：' + (n.wuxing || '暂无') + '</div>' +
+      '</li>'
+    ).join('');
+
+    // 保存分享数据
+    currentShareData = {
+      module: 'naming',
+      title: 'AI 起名',
+      icon: '\uD83D\uDABB',
+      content: '为"' + surname + '"家' + gender + '孩起名\n' +
+        (birthDate ? '生辰：' + birthDate + (birthTime ? ' ' + birthTime : '') : '') + '\n\n' +
+        names.map((n, i) => (i + 1) + '. ' + surname + n.name + ' [' + (n.pinyin || '') + ']\n   出自：' + (n.source || '') + '\n   寓意：' + (n.meaning || '')).join('\n\n'),
+      imageUrl: ''
+    };
+
+    document.getElementById('namingResult').classList.add('show');
+    showToast('起名完成，共 ' + names.length + ' 个佳名', 'success');
+  } catch (err) {
+    if (err.message && err.message.includes('解析名字')) return;
+    showToast(err.message || '起名失败', 'error');
+  } finally {
+    btn.disabled = false;
+    document.getElementById('namingLoading').classList.remove('show');
+  }
+}
+
+// ========== 4. 星座 ==========
+const ZODIAC_DATA = [
+  { name: '白羊座', icon: '♊', date: '3.21-4.19' },
+  { name: '金牛座', icon: '♋', date: '4.20-5.20' },
+  { name: '双子座', icon: '♌', date: '5.21-6.21' },
+  { name: '巨蟹座', icon: '♍', date: '6.22-7.22' },
+  { name: '狮子座', icon: '♎', date: '7.23-8.22' },
+  { name: '处女座', icon: '♏', date: '8.23-9.22' },
+  { name: '天秤座', icon: '♋', date: '9.23-10.23' },
+  { name: '天蝎座', icon: '♍', date: '10.24-11.22' },
+  { name: '射手座', icon: '♐', date: '11.23-12.21' },
+  { name: '摩羯座', icon: '♑', date: '12.22-1.19' },
+  { name: '水瓶座', icon: '♒', date: '1.20-2.18' },
+  { name: '双鱼座', icon: '♓', date: '2.19-3.20' }
+];
+
+let selectedZodiac = null;
+
+function initZodiacGrid() {
+  const grid = document.getElementById('zodiacGrid');
+  grid.innerHTML = ZODIAC_DATA.map((z, i) =>
+    '<div class="zodiac-item" data-index="' + i + '" onclick="selectZodiac(' + i + ')">' +
+    '<div class="zodiac-icon">' + z.icon + '</div>' +
+    '<div class="zodiac-name">' + z.name + '</div>' +
+    '<div class="zodiac-date">' + z.date + '</div>' +
+    '</div>'
+  ).join('');
+}
+
+function selectZodiac(index) {
+  selectedZodiac = index;
+  document.querySelectorAll('.zodiac-item').forEach((el, i) => {
+    el.classList.toggle('selected', i === index);
+  });
+  document.getElementById('zodiacBtn').disabled = false;
+}
+
+async function handleZodiac() {
+  if (selectedZodiac === null) { showToast('请先选择一个星座', 'error'); return; }
+
+  const zodiac = ZODIAC_DATA[selectedZodiac];
+  const btn = document.getElementById('zodiacBtn');
+  btn.disabled = true;
+  document.getElementById('zodiacLoading').classList.add('show');
+  document.getElementById('zodiacResult').classList.remove('show');
+
+  try {
+    const prompt = '今天是 ' + new Date().getFullYear() + '年' + (new Date().getMonth() + 1) + '月' + new Date().getDate() + '日，请给出' + zodiac.name + '的今日运势。请严格返回 JSON 格式：{"overall_score":"8","love_score":"7","career_score":"9","lucky_color":"金色","lucky_number":"8","todo":"宜：社交沟通","not_todo":"忌：冲动消费","description":"今日整体运势不错，适合开展新的计划..."}。分数为1-10的数字字符串。只返回 JSON。';
+
+    const chatPromise = callChat([{ role: 'user', content: prompt }]);
+    const imagePromise = callImageGen(zodiac.name + '星座，星空背景，中国风水墨风格，神秘梦幻');
+
+    const [chatText, imageUrl] = await Promise.all([chatPromise, imagePromise]);
+
+    let parsed;
+    try {
+      const jsonStr = chatText.match(/\{[\s\S]*\}/)?.[0] || chatText;
+      parsed = JSON.parse(jsonStr);
+    } catch (e) {
+      parsed = { overall_score: '7', love_score: '6', career_score: '8', lucky_color: '金色', lucky_number: '8', todo: '宜：积极行动', not_todo: '忌：犹豫不决', description: '今日运势平稳' };
+    }
+
+    document.getElementById('zodiacImage').src = imageUrl;
+    document.getElementById('zodiacImage').alt = zodiac.name + '意境图';
+    document.getElementById('zodiacDesc').textContent = parsed.description || '';
+
+    // 分数条
+    const scores = [
+      { label: '综合运势', key: 'overall_score' },
+      { label: '爱情运势', key: 'love_score' },
+      { label: '事业运势', key: 'career_score' }
+    ];
+    const scoreArea = document.getElementById('zodiacScoreArea');
+    scoreArea.innerHTML = '<div class="card"><div class="card-title">' + zodiac.icon + ' ' + zodiac.name + ' · 今日运势</div>' +
+      scores.map(s =>
+        '<div class="score-bar-wrap"><div class="score-bar-label"><span style="color:var(--text-secondary);font-size:0.9rem;">' + s.label + '</span><span style="color:var(--gold);font-size:0.9rem;">' + (parsed[s.key] || '?') + '/10</span></div><div class="score-bar"><div class="score-bar-fill" style="width:' + (parsed[s.key] || 0) * 10 + '%"></div></div></div>'
+      ).join('') +
+      '<div style="margin-top:12px;display:flex;gap:16px;flex-wrap:wrap;"><div class="result-item" style="flex:1;min-width:120px;"><div class="result-item-label">🌈 幸运色</div><div class="result-item-value">' + (parsed.lucky_color || '-') + '</div></div><div class="result-item" style="flex:1;min-width:120px;"><div class="result-item-label">🔢 幸运数字</div><div class="result-item-value">' + (parsed.lucky_number || '-') + '</div></div></div>' +
+      '<div style="margin-top:12px;"><div class="result-item"><div class="result-item-label">✨ 宜</div><div class="result-item-value">' + (parsed.todo || '-') + '</div></div></div>' +
+      '<div style="margin-top:8px;"><div class="result-item"><div class="result-item-label">❌ 忌</div><div class="result-item-value">' + (parsed.not_todo || '-') + '</div></div></div>' +
+      '</div>';
+
+    currentShareData = {
+      module: 'zodiac',
+      title: '星座运势',
+      icon: zodiac.icon,
+      content: zodiac.name + ' 今日运势\n综合：' + (parsed.overall_score || '?') + '/10\n爱情：' + (parsed.love_score || '?') + '/10\n事业：' + (parsed.career_score || '?') + '/10\n幸运色：' + (parsed.lucky_color || '-') + '\n幸运数：' + (parsed.lucky_number || '-') + '\n宜：' + (parsed.todo || '-') + '\n忌：' + (parsed.not_todo || '-'),
+      imageUrl: imageUrl
+    };
+
+    document.getElementById('zodiacResult').classList.add('show');
+    showToast(zodiac.name + ' 今日运势已揭晓', 'success');
+  } catch (err) {
+    showToast(err.message || '星座查询失败', 'error');
+  } finally {
+    btn.disabled = false;
+    document.getElementById('zodiacLoading').classList.remove('show');
+  }
+}
+
+// ========== 5. 前世 ==========
+async function handlePastlife() {
+  const input = document.getElementById('pastlifeInput').value.trim();
+  if (!input) { showToast('请输入描述自己的关键词', 'error'); return; }
+
+  const btn = document.getElementById('pastlifeBtn');
+  btn.disabled = true;
+  document.getElementById('pastlifeLoading').classList.add('show');
+  document.getElementById('pastlifeResult').classList.remove('show');
+
+  try {
+    const prompt = '根据以下个人特质，推测我的前世身份。请严格返回 JSON 格式：{"identity":"前世身份（如将军）","era":"所处朝代或时代","story":"一段简短的前世故事（100字以内）","image_prompt":"用于生成前世画像的图片描述，英文，水墨人物风格"}。\n\n个人特质：' + input;
+
+    const chatPromise = callChat([{ role: 'user', content: prompt }]);
+    const imagePromise = callImageGen('古代人物肖像，水墨画风格，庄重典雅，中国古风');
+
+    const [chatText, imageUrl] = await Promise.all([chatPromise, imagePromise]);
+
+    let parsed;
+    try {
+      const jsonStr = chatText.match(/\{[\s\S]*\}/)?.[0] || chatText;
+      parsed = JSON.parse(jsonStr);
+    } catch (e) {
+      parsed = { identity: '隐士', era: '魏晋', story: '你前世是一位寄情山水的隐士...', image_prompt: '' };
+    }
+
+    document.getElementById('pastlifeImage').src = imageUrl;
+    document.getElementById('pastlifeImage').alt = '前世画像';
+
+    const grid = document.getElementById('pastlifeGrid');
+    const fields = [
+      { label: '前世身份', key: 'identity' },
+      { label: '所处时代', key: 'era' },
+      { label: '前世故事', key: 'story' }
+    ];
+    grid.innerHTML = fields.map(f =>
+      '<div class="result-item"><div class="result-item-label">' + f.label + '</div><div class="result-item-value">' + (parsed[f.key] || '暂无') + '</div></div>'
+    ).join('');
+
+    currentShareData = {
+      module: 'pastlife',
+      title: '前世揭秘',
+      icon: '🧐',
+      content: '前世身份：' + (parsed.identity || '') + '\n所处时代：' + (parsed.era || '') + '\n前世故事：' + (parsed.story || ''),
+      imageUrl: imageUrl
+    };
+
+    document.getElementById('pastlifeResult').classList.add('show');
+    showToast('前世之谜已揭开', 'success');
+  } catch (err) {
+    showToast(err.message || '前世查询失败', 'error');
+  } finally {
+    btn.disabled = false;
+    document.getElementById('pastlifeLoading').classList.remove('show');
+  }
+}
+
+// ========== 分享卡片生成 ==========
+function generateShareCard(module) {
+  const data = currentShareData;
+  if (!data || data.module !== module) {
+    showToast('请先生成结果', 'error');
+    return;
+  }
+
+  const canvas = document.getElementById('shareCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = 800, H = 800;
+  canvas.width = W;
+  canvas.height = H;
+
+  // 1. 背景 - 水墨纹理
+  drawInkBackground(ctx, W, H);
+
+  // 2. 顶部标题区
+  ctx.fillStyle = '#d4a843';
+  ctx.font = 'bold 36px KaiTi, STKaiti, 楷体, serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(data.icon + ' ' + data.title, W / 2, 60);
+
+  // 分隔线
+  ctx.strokeStyle = 'rgba(212, 168, 67, 0.4)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(60, 80);
+  ctx.lineTo(W - 60, 80);
+  ctx.stroke();
+
+  // 3. 主内容文字
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#f5e6c8';
+  ctx.font = '22px KaiTi, STKaiti, 楷体, serif';
+
+  const lines = wrapText(ctx, data.content, W - 120);
+  const startY = 120;
+  lines.forEach((line, i) => {
+    const y = startY + i * 36;
+    if (y < H - 160) {
+      ctx.fillText(line, 60, y);
+    }
+  });
+
+  // 4. 底部装饰
+  const bottomY = H - 80;
+  ctx.strokeStyle = 'rgba(212, 168, 67, 0.3)';
+  ctx.beginPath();
+  ctx.moveTo(60, bottomY);
+  ctx.lineTo(W - 60, bottomY);
+  ctx.stroke();
+
+  // 版权文字
+  ctx.fillStyle = '#8a7560';
+  ctx.font = '14px KaiTi, STKaiti, 楷体, serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('由 AI 玄学馆生成 · © 2026 赵鑫 (Zhao Xin)', W / 2, bottomY + 30);
+
+  // 5. 如果有图片，叠加到卡片上
+  if (data.imageUrl) {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      try {
+        // 在卡片下方绘制图片区域
+        const imgY = H - 260;
+        ctx.save();
+        // 圆角裁剪
+        roundRect(ctx, 40, imgY, W - 80, 160, 8);
+        ctx.clip();
+        ctx.drawImage(img, 40, imgY, W - 80, 160);
+        ctx.restore();
+        // 边框
+        ctx.strokeStyle = 'rgba(212, 168, 67, 0.4)';
+        ctx.lineWidth = 1;
+        roundRect(ctx, 40, imgY, W - 80, 160, 8);
+        ctx.stroke();
+      } catch (e) {
+        // 跨域图片加载失败，忽略
+      }
+      // 显示弹窗
+      document.getElementById('shareModal').classList.add('show');
+    };
+    img.onerror = () => {
+      document.getElementById('shareModal').classList.add('show');
+    };
+    img.src = data.imageUrl;
+  } else {
+    document.getElementById('shareModal').classList.add('show');
+  }
+}
+
+function drawInkBackground(ctx, W, H) {
+  // 底色
+  const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+  bgGrad.addColorStop(0, '#1a0a0a');
+  bgGrad.addColorStop(0.5, '#2a1515');
+  bgGrad.addColorStop(1, '#1f0f0f');
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, W, H);
+
+  // 水墨纹理叠加
+  for (let i = 0; i < 5; i++) {
+    const x = Math.random() * W;
+    const y = Math.random() * H;
+    const r = 100 + Math.random() * 200;
+    const grad = ctx.createRadialGradient(x, y, 0, x, y, r);
+    grad.addColorStop(0, 'rgba(139, 37, 0, ' + (0.03 + Math.random() * 0.05) + ')');
+    grad.addColorStop(1, 'transparent');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  // 金色光晕
+  const glowGrad = ctx.createRadialGradient(W * 0.7, H * 0.3, 0, W * 0.7, H * 0.3, 300);
+  glowGrad.addColorStop(0, 'rgba(212, 168, 67, 0.06)');
+  glowGrad.addColorStop(1, 'transparent');
+  ctx.fillStyle = glowGrad;
+  ctx.fillRect(0, 0, W, H);
+
+  // 边框
+  ctx.strokeStyle = 'rgba(212, 168, 67, 0.3)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(10, 10, W - 20, H - 20);
+}
+
+function wrapText(ctx, text, maxWidth) {
+  const paragraphs = text.split('\n');
+  const lines = [];
+  paragraphs.forEach(para => {
+    if (para.length === 0) { lines.push(''); return; }
+    let current = '';
+    for (const ch of para) {
+      const test = current + ch;
+      if (ctx.measureText(test).width > maxWidth && current) {
+        lines.push(current);
+        current = ch;
+      } else {
+        current = test;
+      }
+    }
+    lines.push(current);
+  });
+  return lines;
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+function closeShareModal() {
+  document.getElementById('shareModal').classList.remove('show');
+}
+
+function downloadShareCard() {
+  const canvas = document.getElementById('shareCanvas');
+  const link = document.createElement('a');
+  const timestamp = new Date().toISOString().slice(0, 10);
+  link.download = 'AI玄学馆_' + currentShareData.title + '_' + timestamp + '.png';
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+  showToast('卡片已下载', 'success');
+}
+
+// 点击弹窗外部关闭
+document.getElementById('settingsModal').addEventListener('click', function(e) {
+  if (e.target === this) closeSettings();
+});
+document.getElementById('shareModal').addEventListener('click', function(e) {
+  if (e.target === this) closeShareModal();
+});
+</script>
+</body>
+</html>
